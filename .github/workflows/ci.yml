@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+      - name: Tests
+        run: pytest
+      - name: CLI smoke (offline daily + dashboard)
+        run: |
+          python -m research init-db
+          python -m research daily --no-fetch
+          python -m research build-dashboard --site /tmp/srs-site
+          test -f /tmp/srs-site/index.html
+          test -f /tmp/srs-site/t/TTMI.html
+          test -f /tmp/srs-site/t/CLS.html
+          test -f /tmp/srs-site/catalysts.html
+          test -f /tmp/srs-site/alerts.html
+      - name: Secret scan (stdlib)
+        run: python scripts/secret_scan.py
+
+  gitleaks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install gitleaks
+        run: |
+          curl -sSL -o /tmp/gitleaks.tgz \
+            https://github.com/gitleaks/gitleaks/releases/download/v8.24.3/gitleaks_8.24.3_linux_x64.tar.gz
+          tar -xzf /tmp/gitleaks.tgz -C /tmp gitleaks
+          sudo mv /tmp/gitleaks /usr/local/bin/gitleaks
+          gitleaks version
+      - name: Detect secrets
+        run: gitleaks detect --source . --verbose --redact --no-banner

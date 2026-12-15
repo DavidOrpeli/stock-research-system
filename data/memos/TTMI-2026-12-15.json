@@ -1,0 +1,464 @@
+{
+  "schema_version": 1,
+  "ticker": "TTMI",
+  "company": "TTM Technologies",
+  "sector": "PCB / AI hardware + Aerospace & Defense",
+  "research_date": "2026-12-15",
+  "price": 59.95,
+  "price_date": "2026-12-14",
+  "page_url": "https://cursor.com/canvas/store-d351b148-0deb-48e6-a7fd-2d8335261fec/d4e72d86-5abe-4a48-8526-23108613bec8",
+  "stance": "Hold",
+  "classification": "No identifiable edge",
+  "classification_note": "Partial overlap with Mispriced cyclicality if Q4 validates 2027; Temporary FCF distortion is partial; Value trap is a risk if 2028 is Bear.",
+  "alpha_potential": 25,
+  "confidence": "Medium",
+  "summary": "אין Alpha מזוהה. תוחלת ~77$ לסוף 2029 (~8.7%/שנה) מתחת לעלות ההון 11.5–13%. התחזית המשוקללת מעט מתחת למה שהמחיר מגלם.",
+  "horizon_months": "6-14",
+  "expected_value": 77,
+  "expected_cagr": 0.087,
+  "probabilities": {
+    "permanent_loss": 0.35,
+    "gt15pct": 0.30,
+    "gt25pct": 0.22
+  },
+  "edge": {
+    "market_believes": "2027 guide met (~$6.6B revenue, consensus EPS ~8.3) and it is the cycle peak with no growth after; ~7x 2027 EPS. Reverse DCF at WACC 11.5% equals '2027 as guided then a flat line'.",
+    "i_believe": "2027 ~6-7% below guide: E[revenue] $6.17B, E[EPS] ~6.65 (20% below consensus); 2028 flat with wide dispersion. Capex, Ophir and working capital keep absorbing FCF; net debt stays ~$2.1–2.5B through end-2028.",
+    "why": [
+      "Q3 DC&N missed guide ~10%, one program pushed out; the beat was not passed through to organic annual guide",
+      "2028 hyperscaler capex consensus only ~10%+, neocloud financing stress",
+      "Supply rising 2027-28: Nittobo tripling T-glass, Asian competitor capacity"
+    ],
+    "probability": "~60% that 2027 revenue < $6.5B; ~40% that the guide is met or exceeded",
+    "expected_financial_impact": "EPS 2027 $6.65 vs consensus $8.34 (−20%); EPS 2028 ~$6.0. Cumulative FCF 2027–2028 ~$0.56B vs ~$0.9B in the path the price implies.",
+    "expected_valuation_impact": "Expected value ~$77 end-2029. Discounted at 11.5% ~$55, about 8% below the current price — inside model error, so neither long nor short.",
+    "expected_return": "EV ~$77 end-2029 (~8.7%/yr), below cost of equity 11.5-13%. Next 12 months: expected ~+5% with ±40% dispersion.",
+    "horizon": "6–14 months to decide 2027 (Q4 print through Q3 2027). 36 months for the return to realize.",
+    "catalyst": "Late-Jan hyperscaler capex guides; Q4 report ~2027-02-03 (Yahoo, unconfirmed)",
+    "invalidation": "Q4 DC&N >= $680M, Q1 guide >= $1.45B, 2027 reaffirmed, capex <= $500M -> EV ~$95 and classification becomes Mispriced cyclicality. Opposite: DC&N < $600M confirms the bear path."
+  },
+  "scenarios": [
+    {
+      "name": "Severe Bear",
+      "probability": 0.10,
+      "eps_2029": 0.99,
+      "multiple": 7,
+      "price": 12,
+      "cagr": -41,
+      "notes": "P/E meaningless; 7x EV/EBITDA. Range ~$5–20."
+    },
+    {
+      "name": "Bear",
+      "probability": 0.25,
+      "eps_2029": 2.68,
+      "multiple": 11,
+      "price": 30,
+      "cagr": -21,
+      "notes": "Range ~$25–40. Three-scenario table used EPS 2.80 / 11x / $30."
+    },
+    {
+      "name": "Base",
+      "probability": 0.40,
+      "eps_2029": 7.55,
+      "multiple": 10,
+      "price": 76,
+      "cagr": 8,
+      "notes": "Range ~$60–95. Three-scenario base was $77 / EPS 7.70 / +8.7%."
+    },
+    {
+      "name": "Bull",
+      "probability": 0.20,
+      "eps_2029": 11.51,
+      "multiple": 12,
+      "price": 138,
+      "cagr": 32,
+      "notes": "Range ~$115–165. Three-scenario bull was $144 / EPS 12.00 / +34%."
+    },
+    {
+      "name": "Extreme Bull",
+      "probability": 0.05,
+      "eps_2029": 15.21,
+      "multiple": 14,
+      "price": 213,
+      "cagr": 53
+    }
+  ],
+  "reverse_dcf": {
+    "wacc": 0.115,
+    "terminal_growth": 0.03,
+    "notes": "EV ~$8.36B (diluted market cap $6.37B, 106.3M shares, estimated net debt $1.98B after Epiq close, $180M RCF paydown and buyback). Ophir excluded on both price and cash-flow sides as near-NPV-neutral. Tax 19%. D&A 3.5% of sales. Capex $520M in 2027 then 5.5% of sales. NWC 15% of incremental sales. Terminal growth 3%. WACC 11.5%: 10y 4.86%, adjusted beta ~1.6 (raw 2.3), ERP 5%, small premium for concentration and China. Margin defined as EBIT after SBC before amortization of intangibles.",
+    "cases": [
+      { "assumption": "2027 as guided, then −10%/yr growth", "implied": "EBIT margin (after SBC) 22.6%" },
+      { "assumption": "2027 as guided, then −5%/yr growth", "implied": "margin 19.6%" },
+      { "assumption": "2027 as guided, then 0% growth", "implied": "margin 17.1%" },
+      { "assumption": "2027 as guided, then +5%/yr growth", "implied": "margin 15.0%" },
+      { "assumption": "2027 as guided, then +10%/yr growth", "implied": "margin 13.3%" },
+      { "assumption": "Fixed 12% margin (near historical norm)", "implied": "revenue CAGR 21% through 2031" },
+      { "assumption": "Fixed 17.7% margin (what 2027 guide embeds)", "implied": "CAGR 8.6% (2031 sales ≈ 2027)" },
+      { "assumption": "2027 guide flat 5 years at 17.7% margin", "implied": "implied WACC 11.8%, terminal growth 2.5%" },
+      { "assumption": "Two states: continue ($86) vs break ($24)", "implied": "58% implied probability of continuation" }
+    ]
+  },
+  "market_implied": [
+    {
+      "metric": "הכנסות 2027",
+      "market_implied": "6.59B$ (קונצנזוס); תחזית 6.5–6.75",
+      "my_forecast": "6.17B$",
+      "delta": "‎-6%"
+    },
+    {
+      "metric": "הכנסות 2028",
+      "market_implied": "~6.6–6.8B$ (Reverse DCF: שטוח)",
+      "my_forecast": "6.32B$ (4.4–8.5)",
+      "delta": "‎-5%, עם פיזור רחב בהרבה"
+    },
+    {
+      "metric": "מרווח EBITDA",
+      "market_implied": "~21–22% לאורך זמן (EBIT אחרי SBC של 17–17.7%)",
+      "my_forecast": "20.4% ב-2027 / 19.3% ב-2028",
+      "delta": "‎-1.5 עד -2.5 נקודות אחוז"
+    },
+    {
+      "metric": "EPS 2027 / 2028",
+      "market_implied": "8.34$ / ~8.3$",
+      "my_forecast": "6.65$ / 6.00$",
+      "delta": "‎-20% / -28%"
+    },
+    {
+      "metric": "FCF",
+      "market_implied": "~0.7–0.8B$ בשנה מ-2028 (מודל DCF)",
+      "my_forecast": "0.41B$ ב-2028, 0.51B$ ב-2029",
+      "delta": "‎-35% עד -45%"
+    },
+    {
+      "metric": "חוב נטו סוף 2028",
+      "market_implied": "~1.8B$ (אם התחזית מושגת)",
+      "my_forecast": "2.14B$",
+      "delta": "+0.3B$, כ-3$ למניה"
+    },
+    {
+      "metric": "צמיחה טרמינלית",
+      "market_implied": "2.5% (על בסיס 2027 כמונחה)",
+      "my_forecast": "3% על בסיס נמוך יותר",
+      "delta": "שולי"
+    },
+    {
+      "metric": "מכפיל",
+      "market_implied": "7.2x EPS קונצנזוס 2027 = 9.0x ה-EPS הצפוי שלי; 6.6x EV/EBITDA הצפוי שלי",
+      "my_forecast": "10x EPS 2029 בבסיס; 9–14x לפי תרחיש",
+      "delta": "אני מוכן לשלם מכפיל גבוה יותר על רווח נמוך יותר"
+    }
+  ],
+  "catalysts": [
+    {
+      "title": "דוח Q4 ופירוק 2027 לפי שווקים, capex ו-FCF",
+      "event_date": "2027-02-03",
+      "date_label": "3.2.2027 (Yahoo, לא אושר)",
+      "date_precision": "day",
+      "expected_impact": "DC&N של ~700M$ מאמת; פער יפיל. Q4 חיובי +20% עד +30%; שלילי ‎-20% עד -30%.",
+      "priced_in": "חלקית; השוק סקפטי",
+      "status": "upcoming",
+      "notes": "מועד לפי Yahoo Finance, לא אושר על ידי החברה."
+    },
+    {
+      "title": "הנחיות הוצאות ההון של ההייפרסקיילרים ל-2027",
+      "event_date": "2027-01-31",
+      "date_label": "סוף ינואר עד תחילת פברואר 2027",
+      "date_precision": "month",
+      "expected_impact": "קובע את DC&N 2027. ±10% עד 15% במניה לפני הדוח (+40% ומעלה מול עד +20%).",
+      "priced_in": "לא, בשני הכיוונים",
+      "status": "upcoming"
+    },
+    {
+      "title": "התוכנית השלישית של N+M בייצור מלא",
+      "event_date": "2027-03-31",
+      "date_label": "Q1 2027",
+      "date_precision": "quarter",
+      "expected_impact": "מאות M$ בקצב שנתי",
+      "priced_in": "חלקית",
+      "status": "upcoming"
+    },
+    {
+      "title": "סגירת Ophir",
+      "event_date": "2027-06-30",
+      "date_label": "Q2 2027",
+      "date_precision": "quarter",
+      "expected_impact": "~63M$ EBITDA בשנה, ויותר חוב. השפעה על המניה 0 עד -5%.",
+      "priced_in": "נייטרלי",
+      "status": "upcoming"
+    },
+    {
+      "title": "תקציב הביטחון FY27 / פקיעת ה-CR",
+      "event_date": "2027-03-19",
+      "date_label": "19.3.2027",
+      "date_precision": "day",
+      "expected_impact": "צמיחת A&D, Golden Dome. ±3% עד 5%.",
+      "priced_in": "חלקית",
+      "status": "upcoming"
+    },
+    {
+      "title": "שחרור מחסור T-glass ו-CCL",
+      "event_date": "2027-07-01",
+      "date_label": "H2 2027–2028",
+      "date_precision": "half",
+      "expected_impact": "עלויות יורדות, אבל גם קיבולת למתחרים. מרווח 2028 ±1–2 נקודות אחוז; ±10% עד 15% במניה.",
+      "priced_in": "לא",
+      "status": "upcoming"
+    },
+    {
+      "title": "קיבולת N+M של 400M$ עולה",
+      "event_date": "2028-12-31",
+      "date_label": "2028",
+      "date_precision": "year",
+      "expected_impact": "הכנסות 2028",
+      "priced_in": "לא",
+      "status": "upcoming"
+    },
+    {
+      "title": "הפחתת מינוף / רכישה עצמית",
+      "event_date": "2027-12-31",
+      "date_label": "2027",
+      "date_precision": "year",
+      "expected_impact": "תמיכה במכפיל",
+      "priced_in": "לא",
+      "status": "upcoming"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "bull_confirm",
+      "metric": "DC&N Q4",
+      "threshold": ">= 680M$",
+      "direction": "above",
+      "status": "watch",
+      "notes": "מאשר את 2027; עם אשרור ו-capex עד 500M$ ה-EV עולה לכ-95$."
+    },
+    {
+      "kind": "bull_confirm",
+      "metric": "Q1 2027 revenue guide",
+      "threshold": ">= 1.45B$",
+      "direction": "above",
+      "status": "watch"
+    },
+    {
+      "kind": "bull_confirm",
+      "metric": "2027 guide",
+      "threshold": "reaffirmed with market split",
+      "direction": "event",
+      "status": "watch"
+    },
+    {
+      "kind": "bull_confirm",
+      "metric": "2027 capex",
+      "threshold": "<= 500M$",
+      "direction": "below",
+      "status": "watch"
+    },
+    {
+      "kind": "bull_confirm",
+      "metric": "FCF guide",
+      "threshold": ">= 300M$",
+      "direction": "above",
+      "status": "watch"
+    },
+    {
+      "kind": "bull_confirm",
+      "metric": "Hyperscaler capex guides 2027",
+      "threshold": ">= +30%",
+      "direction": "above",
+      "status": "watch"
+    },
+    {
+      "kind": "bull_confirm",
+      "metric": "N+M programs",
+      "threshold": ">= 5",
+      "direction": "above",
+      "status": "watch"
+    },
+    {
+      "kind": "bull_confirm",
+      "metric": "Net leverage end-2027",
+      "threshold": "< 2.0x",
+      "direction": "below",
+      "status": "watch"
+    },
+    {
+      "kind": "bear_confirm",
+      "metric": "DC&N Q4",
+      "threshold": "< 600M$",
+      "direction": "below",
+      "status": "watch"
+    },
+    {
+      "kind": "bear_confirm",
+      "metric": "N+M program slip",
+      "threshold": "additional delay",
+      "direction": "event",
+      "status": "watch"
+    },
+    {
+      "kind": "bear_confirm",
+      "metric": "90-day backlog and book-to-bill",
+      "threshold": "backlog down and B2B < 1",
+      "direction": "below",
+      "status": "watch"
+    },
+    {
+      "kind": "bear_confirm",
+      "metric": "Q1 guide vs Q4",
+      "threshold": "Q1 guide < Q4",
+      "direction": "below",
+      "status": "watch"
+    },
+    {
+      "kind": "bear_confirm",
+      "metric": "Hyperscaler capex / neocloud",
+      "threshold": "capex cuts or neocloud collapse",
+      "direction": "event",
+      "status": "watch"
+    },
+    {
+      "kind": "bear_confirm",
+      "metric": "N+M prices",
+      "threshold": "decline",
+      "direction": "below",
+      "status": "watch"
+    },
+    {
+      "kind": "bear_confirm",
+      "metric": "Supplier credit / FCF",
+      "threshold": "payables reverse and FCF turns negative",
+      "direction": "event",
+      "status": "watch"
+    },
+    {
+      "kind": "bear_confirm",
+      "metric": "Further large acquisition",
+      "threshold": "another large deal",
+      "direction": "event",
+      "status": "watch"
+    },
+    {
+      "kind": "kill",
+      "metric": "2027 guide cut",
+      "threshold": "> 15%",
+      "direction": "below",
+      "status": "watch",
+      "notes": "התזה הניטרלית-חיובית מתה."
+    },
+    {
+      "kind": "kill",
+      "metric": "20% customer",
+      "threshold": "switches to another supplier or leaves",
+      "direction": "event",
+      "status": "watch"
+    },
+    {
+      "kind": "kill",
+      "metric": "Net leverage / covenants",
+      "threshold": "> 3.5x or covenant amendment",
+      "direction": "above",
+      "status": "watch"
+    },
+    {
+      "kind": "kill",
+      "metric": "US restriction on China-made boards",
+      "threshold": "restriction for hyperscaler chain",
+      "direction": "event",
+      "status": "watch"
+    },
+    {
+      "kind": "kill",
+      "metric": "Caution thesis (flip to bullish)",
+      "threshold": "2027 delivered with FCF >= 400M$ and leverage < 1.8x",
+      "direction": "above",
+      "status": "watch",
+      "notes": "הזהירות מתה; ב-60$ המניה זולה בבירור."
+    }
+  ],
+  "leading_indicators": [
+    {
+      "name": "הנחיות capex של ההייפרסקיילרים",
+      "measures": "התקציב שממנו נגזר DC&N",
+      "current_state": "מעורב: ל-2027 בין +20% ל-+70%; ל-2028 ~+10%",
+      "history": "רוויזיות למעלה בכל רבעון מ-2024",
+      "signal": "חיובי ל-2027, נחלש ל-2028"
+    },
+    {
+      "name": "מכירות חודשיות של PCB בטייוואן",
+      "measures": "ביקוש בזמן אמת אצל עמיתים",
+      "current_state": "נובמבר: +56% שנתי ו-+1% חודשי; Gold Circuit +72%",
+      "history": "שיאים חודשיים לאורך 2026",
+      "signal": "משתפר בהשוואה שנתית, מתיישר חודשית. ירידה חודשית רצופה תהיה אזהרה מוקדמת"
+    },
+    {
+      "name": "Roadmap של Nvidia/ASIC והעלאת racks",
+      "measures": "מספר הכרטיסים ותמהיל השכבות",
+      "current_state": "Nvidia העלתה תחזית בנובמבר; המניה ‎-41% מיוני",
+      "history": "מעבר דורות כל ~12 חודשים",
+      "signal": "ניטרלי-חיובי. עליית נתח ה-ASIC מגדילה את הסיכון ללקוח של 20%"
+    },
+    {
+      "name": "מחירי CCL, T-glass ונחושת",
+      "measures": "עלות מול כוח תמחור",
+      "current_state": "למינטים +270–350% מינואר 2025; Nittobo סיימה להעלות מחירים, וקיבולת חדשה מיולי 2027",
+      "history": "שיאי מחסור קודמים נגמרו תוך 12–24 חודשים",
+      "signal": "לחץ עלויות שמגיע לשיא ב-H1 2027, ואז הקלה, אבל גם יותר היצע למתחרים"
+    },
+    {
+      "name": "Book-to-bill ו-backlog ל-90 יום של TTM",
+      "measures": "הזמנות מול משלוחים",
+      "current_state": "2.13 מסחרי; 1.3B$ (+111%)",
+      "history": "בשיאי מחזור הוא היה מעל 1.2 ואז צנח",
+      "signal": "חזק, אבל ב-2.5 בתוך מחסור יש סיכון להזמנות כפולות"
+    },
+    {
+      "name": "תקציב והקצאות DoD",
+      "measures": "צמיחת A&D",
+      "current_state": "CR עד 19.3.2027; NDAA של 1.15 טריליון; בלי 5B$ ל-Golden Dome",
+      "history": "עיכובי CR דוחים הכנסות, ולא מבטלים",
+      "signal": "ניטרלי לטווח קצר, חיובי ל-2028"
+    },
+    {
+      "name": "מימון neoclouds ומרווחי אשראי",
+      "measures": "הקצה השולי של הביקוש",
+      "current_state": "Nscale עצרה בנייה",
+      "history": "חדש במחזור הזה",
+      "signal": "נחלש"
+    },
+    {
+      "name": "הכרזות capex של מתחרי PCB",
+      "measures": "היצע ב-2028",
+      "current_state": "Victory Giant 700M$; תאילנד 12 שלבים",
+      "history": "בכל מחזור עודף קיבולת הגיע 18–24 חודשים אחרי גל ההשקעות",
+      "signal": "שלילי לתמחור ב-2028"
+    }
+  ],
+  "price_history": [
+    { "as_of": "2024-12-31", "close": 24.75, "source": "memo-monthly" },
+    { "as_of": "2025-01-31", "close": 24.59, "source": "memo-monthly" },
+    { "as_of": "2025-02-28", "close": 24.11, "source": "memo-monthly" },
+    { "as_of": "2025-03-31", "close": 20.51, "source": "memo-monthly" },
+    { "as_of": "2025-04-30", "close": 20.02, "source": "memo-monthly" },
+    { "as_of": "2025-05-31", "close": 29.86, "source": "memo-monthly" },
+    { "as_of": "2025-06-30", "close": 40.82, "source": "memo-monthly" },
+    { "as_of": "2025-07-31", "close": 47.25, "source": "memo-monthly" },
+    { "as_of": "2025-08-31", "close": 44.57, "source": "memo-monthly" },
+    { "as_of": "2025-09-30", "close": 57.6, "source": "memo-monthly" },
+    { "as_of": "2025-10-31", "close": 67.2, "source": "memo-monthly" },
+    { "as_of": "2025-11-30", "close": 70.18, "source": "memo-monthly" },
+    { "as_of": "2025-12-31", "close": 69.0, "source": "memo-monthly" },
+    { "as_of": "2026-01-31", "close": 98.2, "source": "memo-monthly" },
+    { "as_of": "2026-02-28", "close": 104.24, "source": "memo-monthly" },
+    { "as_of": "2026-03-31", "close": 97.42, "source": "memo-monthly" },
+    { "as_of": "2026-04-30", "close": 158.22, "source": "memo-monthly" },
+    { "as_of": "2026-05-31", "close": 173.72, "source": "memo-monthly" },
+    { "as_of": "2026-06-30", "close": 187.02, "source": "memo-monthly" },
+    { "as_of": "2026-07-31", "close": 115.44, "source": "memo-monthly" },
+    { "as_of": "2026-08-31", "close": 118.92, "source": "memo-monthly" },
+    { "as_of": "2026-09-30", "close": 122.84, "source": "memo-monthly" },
+    { "as_of": "2026-10-31", "close": 82.94, "source": "memo-monthly" },
+    { "as_of": "2026-11-30", "close": 67.03, "source": "memo-monthly" },
+    { "as_of": "2026-12-14", "close": 59.95, "source": "memo-close" }
+  ]
+}
