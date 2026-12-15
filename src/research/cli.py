@@ -7,9 +7,11 @@ import json
 import os
 import subprocess
 import sys
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from research import DEFAULT_DB_PATH, MEMOS_DIR, ROOT, SITE_DIR
+from research.config import load_local_env, llm_settings
 from research.dashboard import build_dashboard
 from research.daily import run_daily
 from research.db import current_memos, init_db
@@ -104,6 +106,29 @@ def cmd_daily(args: argparse.Namespace) -> int:
     return 0 if not result["errors"] else 0  # data gaps should not fail CI smoke
 
 
+def cmd_serve(args: argparse.Namespace) -> int:
+    site = Path(args.site) if args.site else SITE_DIR
+    if not (site / "index.html").exists():
+        conn = _conn(args.db)
+        site = build_dashboard(conn, site)
+        conn.close()
+        print(f"Wrote dashboard to {site}")
+
+    class _Handler(SimpleHTTPRequestHandler):
+        def __init__(self, *a, **k):
+            super().__init__(*a, directory=str(site), **k)
+
+    host = args.host
+    port = int(args.port)
+    httpd = ThreadingHTTPServer((host, port), _Handler)
+    print(f"Local dashboard: http://{host}:{port}/  (Ctrl+C to stop)")
+    try:
+        httpd.serve_forever()
+    except KeyboardInterrupt:
+        print("\nStopped")
+    return 0
+
+
 def cmd_build(args: argparse.Namespace) -> int:
     conn = _conn(args.db)
     out = build_dashboard(conn, Path(args.site) if args.site else SITE_DIR)
@@ -113,6 +138,12 @@ def cmd_build(args: argparse.Namespace) -> int:
 
 
 def cmd_run(args: argparse.Namespace) -> int:
+    settings = llm_settings()
+    print(
+        f"LLM: {'on' if settings.enabled and not args.dry_run else 'off'} "
+        f"model={settings.model} base={settings.base_url}",
+        file=sys.stderr,
+    )
     conn = _conn(args.db)
     try:
         result = run_research(
@@ -275,6 +306,12 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--site", default=None)
     s.set_defaults(func=cmd_build)
 
+    s = sub.add_parser("serve", help="Serve the local dashboard (builds it if missing)")
+    s.add_argument("--site", default=None)
+    s.add_argument("--host", default="127.0.0.1")
+    s.add_argument("--port", type=int, default=8000)
+    s.set_defaults(func=cmd_serve)
+
     s = sub.add_parser("run", help="Run the full research pipeline for a ticker")
     s.add_argument("ticker")
     s.add_argument("--dry-run", action="store_true", help="Skip LLM; Python numbers + Hypothesis placeholders")
@@ -297,6 +334,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
+    load_local_env()
     parser = build_parser()
     args = parser.parse_args(argv)
     return int(args.func(args) or 0)
