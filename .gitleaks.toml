@@ -1,0 +1,12 @@
+title = "stock-research-system"
+
+[allowlist]
+description = "Documented GitHub Actions token name is not a secret value"
+regexes = [
+  '''secrets\.GITHUB_TOKEN''',
+  '''\$\{\{\s*secrets\.GITHUB_TOKEN\s*\}\}''',
+]
+paths = [
+  '''README\.md''',
+  '''\.github/workflows/.*''',
+]

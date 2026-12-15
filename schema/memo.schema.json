@@ -1,0 +1,243 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://davidorpeli.github.io/stock-research-system/schema/memo.schema.json",
+  "title": "Buy-side research memo",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "ticker",
+    "company",
+    "research_date",
+    "stance",
+    "classification",
+    "alpha_potential",
+    "confidence",
+    "edge",
+    "scenarios"
+  ],
+  "properties": {
+    "schema_version": { "type": "integer", "minimum": 1, "default": 1 },
+    "ticker": {
+      "type": "string",
+      "pattern": "^[A-Z.]{1,10}$",
+      "description": "Exchange ticker, uppercase"
+    },
+    "company": { "type": "string", "minLength": 1 },
+    "sector": { "type": "string" },
+    "research_date": { "type": "string", "format": "date" },
+    "price": { "type": "number" },
+    "price_date": { "type": "string", "format": "date" },
+    "page_url": { "type": "string" },
+    "stance": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Hold / Buy / Sell / Avoid / Watch"
+    },
+    "classification": {
+      "type": "string",
+      "enum": [
+        "Mispriced growth",
+        "Mispriced cyclicality",
+        "Hidden earnings inflection",
+        "Temporary FCF distortion",
+        "Multiple compression opportunity",
+        "Turnaround",
+        "Quality compounder",
+        "Value trap",
+        "Narrative-driven",
+        "No identifiable edge"
+      ]
+    },
+    "classification_note": { "type": "string" },
+    "alpha_potential": { "type": "integer", "minimum": 0, "maximum": 100 },
+    "confidence": { "type": "string", "minLength": 1 },
+    "summary": { "type": "string" },
+    "horizon_months": { "type": "string" },
+    "expected_value": { "type": "number" },
+    "expected_cagr": { "type": "number", "description": "Decimal, e.g. 0.087 for 8.7%/yr" },
+    "probabilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "permanent_loss": { "type": "number", "minimum": 0, "maximum": 1 },
+        "gt15pct": { "type": "number", "minimum": 0, "maximum": 1 },
+        "gt25pct": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "edge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["market_believes", "i_believe", "why"],
+      "properties": {
+        "market_believes": { "type": "string", "minLength": 1 },
+        "i_believe": { "type": "string", "minLength": 1 },
+        "why": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "probability": { "type": "string" },
+        "expected_financial_impact": { "type": "string" },
+        "expected_valuation_impact": { "type": "string" },
+        "expected_return": { "type": "string" },
+        "horizon": { "type": "string" },
+        "catalyst": { "type": "string" },
+        "invalidation": { "type": "string" }
+      }
+    },
+    "scenarios": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "probability", "price"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "probability": { "type": "number", "minimum": 0, "maximum": 1 },
+          "eps_2029": { "type": "number" },
+          "multiple": { "type": "number" },
+          "price": { "type": "number" },
+          "cagr": { "type": "number", "description": "Percent (e.g. 8.7) or omit" },
+          "notes": { "type": "string" },
+          "yearly": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["year"],
+              "properties": {
+                "year": { "type": "integer" },
+                "revenue": { "type": "number" },
+                "op_margin": { "type": "number" },
+                "ebitda": { "type": "number" },
+                "ebitda_margin": { "type": "number" },
+                "eps": { "type": "number" },
+                "fcf": { "type": "number" },
+                "net_cash": { "type": "number" }
+              },
+              "additionalProperties": true
+            }
+          }
+        }
+      }
+    },
+    "reverse_dcf": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "wacc": { "type": "number" },
+        "terminal_growth": { "type": "number" },
+        "notes": { "type": "string" },
+        "cases": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["assumption", "implied"],
+            "properties": {
+              "assumption": { "type": "string" },
+              "implied": { "type": "string" }
+            },
+            "additionalProperties": true
+          }
+        },
+        "by_wacc": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["wacc"],
+            "additionalProperties": true
+          }
+        }
+      }
+    },
+    "market_implied": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["metric"],
+        "properties": {
+          "metric": { "type": "string" },
+          "market_implied": { "type": "string" },
+          "my_forecast": { "type": "string" },
+          "delta": { "type": "string" }
+        }
+      }
+    },
+    "catalysts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["title"],
+        "properties": {
+          "title": { "type": "string" },
+          "event_date": { "type": "string", "format": "date" },
+          "date_label": { "type": "string" },
+          "date_precision": {
+            "type": "string",
+            "enum": ["day", "month", "quarter", "half", "year", "unknown"]
+          },
+          "expected_impact": { "type": "string" },
+          "priced_in": { "type": "string" },
+          "status": {
+            "type": "string",
+            "enum": ["upcoming", "occurred", "missed", "cancelled", "watch"]
+          },
+          "notes": { "type": "string" }
+        }
+      }
+    },
+    "triggers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind", "metric"],
+        "properties": {
+          "kind": { "type": "string", "enum": ["bull_confirm", "bear_confirm", "kill"] },
+          "metric": { "type": "string" },
+          "threshold": { "type": "string" },
+          "direction": {
+            "type": "string",
+            "enum": ["above", "below", "event", "either"]
+          },
+          "status": {
+            "type": "string",
+            "enum": ["watch", "triggered", "invalidated", "retired"]
+          },
+          "notes": { "type": "string" }
+        }
+      }
+    },
+    "leading_indicators": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name"],
+        "properties": {
+          "name": { "type": "string" },
+          "measures": { "type": "string" },
+          "current_state": { "type": "string" },
+          "history": { "type": "string" },
+          "signal": { "type": "string" }
+        }
+      }
+    },
+    "price_history": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["as_of", "close"],
+        "properties": {
+          "as_of": { "type": "string", "format": "date" },
+          "close": { "type": "number" },
+          "source": { "type": "string" }
+        }
+      }
+    }
+  }
+}
