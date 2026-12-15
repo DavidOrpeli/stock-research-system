@@ -39,4 +39,10 @@ def test_daily_without_fetch_and_dashboard(tmp_path: Path):
     assert "t/CLS.html" in index
     assert (out / "catalysts.html").exists()
     assert (out / "alerts.html").exists()
+    assert (out / "settings.html").exists()
+    assert (out / "research.html").exists()
     assert (out / "data" / "universe.json").exists()
+    assert "יומן ראיות" in html
+    assert "H1" in html
+    assert "localStorage" in (out / "settings.html").read_text(encoding="utf-8")
+    assert "workflow" in (out / "research.html").read_text(encoding="utf-8")

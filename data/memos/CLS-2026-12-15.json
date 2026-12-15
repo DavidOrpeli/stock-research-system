@@ -231,5 +231,43 @@
       "name": "OpenAI funding / S-1",
       "measures": "מימון הקצה של הביקוש ל-2027"
     }
-  ]
+  ],
+  "markdown_he": "# CLS — Celestica\n\n## THE INVESTMENT EDGE\n\n**השוק מאמין:** תחזית 2027 (40B$ הכנסות, מרווח 9%, EPS 21.50$) מושגת וזה שיא המחזור; ~9.4x EPS 2027.\n\n**אני מאמין:** 2027 E[הכנסות] 38.9B$, E[EPS] 20.42 (~6% מתחת לקונצנזוס); 2028 צומח ~10% ל-42.7B$.\n\n**עמדה:** Hold · **סיווג:** No identifiable edge (הבא: Mispriced cyclicality) · **Alpha:** 35/100 · **ביטחון:** Medium\n\nEV 268$ לסוף 2029 (~10%/שנה) מתחת ל~12% עלות הון. אין Alpha מזוהה כרגע.\n\nהמזכר המלא נכתב מחוץ למנוע; שכבת הראיות נקלטה מהמחקר המקורי.",
+  "hypotheses": [
+    {
+      "code": "H-cycle",
+      "statement": "2028 גדל מ-2027 (~63%); סיכון להפסד קבוע עד סוף 2029 (~37%)",
+      "status": "open",
+      "probability": 0.63,
+      "evidence_for": "Broadcom AI guide, Google TPU +134%, Dell'Oro #1 AI back-end switching",
+      "evidence_against": "2027 צריך ~90% צמיחה, חלקית קשור למימון OpenAI; הייפרסקיילרים FCF-שלילי"
+    }
+  ],
+  "contradictions": [
+    {
+      "title": "Guide 2027 כשיא מול צמיחה ל-2028",
+      "detail": "המחיר מתמחר שיא מחזור ב-2027; התחזית המשוקללת שלי נותנת המשך צמיחה מתונה ל-2028 עם זנב הפסד קבוע.",
+      "resolution": "הפער לא גדול מספיק לעמדת Buy אחרי עלות ההון."
+    }
+  ],
+  "open_questions": [
+    "האם 2027 יעודכן כלפי מעלה מעל 42B$",
+    "עיכוב Jalapeno / אובדן נתח Google",
+    "מועד S-1 של OpenAI"
+  ],
+  "evidence": [
+    {
+      "claim": "EV $268 לסוף 2029 (~10%/שנה) מתחת ל~12% עלות הון",
+      "source": "scenario math in memo",
+      "source_date": "2026-12-15",
+      "tier": 1,
+      "label": "Inference",
+      "confidence": "Medium",
+      "impact": "neutral"
+    }
+  ],
+  "research_log": {
+    "overall_confidence": "Medium",
+    "key_sources": ["seed memo CLS 2026-12-15"]
+  }
 }

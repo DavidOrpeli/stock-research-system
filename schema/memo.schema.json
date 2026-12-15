@@ -238,6 +238,83 @@
           "source": { "type": "string" }
         }
       }
-    }
+    },
+    "markdown_he": {
+      "type": "string",
+      "description": "Full Hebrew memo body (markdown)"
+    },
+    "research_log": { "type": "object" },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["claim", "label"],
+        "properties": {
+          "claim": { "type": "string" },
+          "source": { "type": "string" },
+          "source_url": { "type": "string" },
+          "source_date": { "type": "string" },
+          "date": { "type": "string" },
+          "tier": { "type": ["integer", "number"] },
+          "label": { "type": "string", "enum": ["Fact", "Inference", "Hypothesis"] },
+          "confidence": { "type": "string" },
+          "impact": { "type": "string", "enum": ["strengthens", "weakens", "neutral"] },
+          "stage": { "type": "string" }
+        },
+        "additionalProperties": true
+      }
+    },
+    "hypotheses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["statement"],
+        "properties": {
+          "code": { "type": "string" },
+          "statement": { "type": "string" },
+          "text": { "type": "string" },
+          "status": {
+            "type": "string",
+            "enum": ["open", "supported", "weakened", "rejected", "retired"]
+          },
+          "probability": { "type": "number" },
+          "evidence_for": { "type": "string" },
+          "evidence_against": { "type": "string" }
+        },
+        "additionalProperties": true
+      }
+    },
+    "contradictions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["title"],
+        "properties": {
+          "title": { "type": "string" },
+          "detail": { "type": "string" },
+          "resolution": { "type": "string" }
+        },
+        "additionalProperties": true
+      }
+    },
+    "open_questions": {
+      "type": "array",
+      "items": {
+        "anyOf": [
+          { "type": "string" },
+          {
+            "type": "object",
+            "required": ["question"],
+            "properties": {
+              "question": { "type": "string" },
+              "status": { "type": "string" },
+              "answer": { "type": "string" }
+            },
+            "additionalProperties": true
+          }
+        ]
+      }
+    },
+    "thesis_note": { "type": "string" }
   }
 }

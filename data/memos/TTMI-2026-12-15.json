@@ -460,5 +460,83 @@
     { "as_of": "2026-10-31", "close": 82.94, "source": "memo-monthly" },
     { "as_of": "2026-11-30", "close": 67.03, "source": "memo-monthly" },
     { "as_of": "2026-12-14", "close": 59.95, "source": "memo-close" }
-  ]
+  ],
+  "markdown_he": "# TTMI — TTM Technologies\n\n## THE INVESTMENT EDGE\n\n**השוק מאמין:** תחזית 2027 (~6.6B$ הכנסות, EPS קונצנזוס ~8.3) מושגת וזה שיא המחזור; מכפיל ~7x EPS 2027. Reverse DCF ב-WACC 11.5% שווה ל־«2027 כמונחה ואז קו שטוח».\n\n**אני מאמין:** 2027 כ-6–7% מתחת לתחזית: E[הכנסות] 6.17B$, E[EPS] ~6.65 (20% מתחת לקונצנזוס); 2028 שטוח עם פיזור רחב. capex, Ophir והון חוזר ממשיכים לבלוע FCF.\n\n**עמדה:** Hold · **סיווג:** No identifiable edge · **Alpha:** 25/100 · **ביטחון:** Medium\n\nתוחלת ~77$ לסוף 2029 (~8.7%/שנה) מתחת לעלות ההון 11.5–13%. אין Alpha מזוהה.\n\nהמזכר המלא נכתב מחוץ למנוע; שכבת הראיות וההשערות נקלטה מהמחקר המקורי.",
+  "hypotheses": [
+    {
+      "code": "H1",
+      "statement": "דה-רייטינג סקטוריאלי / פחד משיא מחזור ה-AI מסביר את רוב הירידה מהשיא",
+      "status": "supported",
+      "probability": 0.6,
+      "evidence_for": "~60% מהירידה מוסברים בבטא; עמיתים -40% עד -67%",
+      "evidence_against": "לא מסביר את 35% השארית ואת יום ה-22.10"
+    },
+    {
+      "code": "H2",
+      "statement": "הידרדרות ספציפית, אובדן לקוח או נתח",
+      "status": "open",
+      "probability": 0.15,
+      "evidence_for": "החטאת DC&N ב-Q3, תוכנית שזזה, ריכוזיות של 20%",
+      "evidence_against": "הקונצנזוס ל-2027 עלה; Q4 מונחה ~700M$; אין דיווח על אובדן לקוח"
+    },
+    {
+      "code": "H3",
+      "statement": "מינוף ורכישות (Epiq, Ophir, ריבית) מסבירים את הפער מול עמיתים",
+      "status": "supported",
+      "probability": 0.25,
+      "evidence_for": "ריבית רבעונית 12.8M$→33.9M$; 2.15B$ ברכישות בחמישה חודשים",
+      "evidence_against": "התגובה ל-Epiq הייתה מתונה; רוב הירידה קרתה לפני כן"
+    }
+  ],
+  "contradictions": [
+    {
+      "title": "עקיפת Q3 מול החטאת DC&N",
+      "detail": "ההכנסות עקפו את ההנחיה ב-84M$, אבל DC&N היה ~10% מתחת להנחיה הקודמת.",
+      "resolution": "שני הדברים נכונים. MI&I ו-A&D סחבו את הרבעון."
+    },
+    {
+      "title": "תחזית 2027 עם או בלי Ophir",
+      "detail": "ההודעה הכתובה: 2027 לא כוללת רכישות שלא נסגרו. המנכ״ל בשיחה הזכיר ~500M$ מרכישות.",
+      "resolution": "המסמך הכתוב אמין יותר. השאלה נשארת פתוחה חלקית."
+    },
+    {
+      "title": "תחזיות capex ההייפרסקיילרים ל-2027",
+      "detail": "Morgan Stanley ~1.6T (+60%) מול קונצנזוס/JPM ~1.1T (+38–44%).",
+      "resolution": "לא הוכרע; השתמשנו בהתפלגות ולא בנקודה אחת."
+    }
+  ],
+  "open_questions": [
+    "זהות הלקוח של 20%",
+    "האם מתחרים מסוגלים לייצר N+M בהיקף",
+    "הכנסות Epiq, STG ו-Ophir",
+    "capex ל-2027 ופיצול תחזוקה מול צמיחה",
+    "תנאי החוזים (take-or-pay?)",
+    "הסיבה לירידה ביולי 2026"
+  ],
+  "evidence": [
+    {
+      "claim": "לקוח אחד היה כ-20% ממכירות Q3; חמשת הגדולים 42% ב-Q3",
+      "source": "10-Q Q3 2026",
+      "source_date": "2026-10-28",
+      "tier": 1,
+      "label": "Fact",
+      "confidence": "High",
+      "impact": "weakens"
+    },
+    {
+      "claim": "תוחלת ~77$ לסוף 2029 (~8.7%/שנה) מתחת לעלות ההון 11.5–13%",
+      "source": "scenario math in memo (Python-equivalent EV)",
+      "source_date": "2026-12-15",
+      "tier": 1,
+      "label": "Inference",
+      "confidence": "Medium",
+      "impact": "neutral"
+    }
+  ],
+  "research_log": {
+    "primary_count": 25,
+    "overall_confidence": "Medium",
+    "key_sources": ["10-K 2025", "10-Q Q3 2026", "Q3 call transcript", "DEF 14A 2026", "Form 4"],
+    "open_questions": ["זהות הלקוח של 20%", "פיצול capex"]
+  }
 }

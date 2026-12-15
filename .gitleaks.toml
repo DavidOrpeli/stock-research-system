@@ -5,8 +5,11 @@ description = "Documented GitHub Actions token name is not a secret value"
 regexes = [
   '''secrets\.GITHUB_TOKEN''',
   '''\$\{\{\s*secrets\.GITHUB_TOKEN\s*\}\}''',
+  '''secrets\.LLM_API_KEY''',
+  '''\$\{\{\s*secrets\.LLM_API_KEY\s*\}\}''',
 ]
 paths = [
   '''README\.md''',
+  '''docs/.*''',
   '''\.github/workflows/.*''',
 ]

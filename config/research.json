@@ -1,0 +1,23 @@
+{
+  "llm": {
+    "base_url": "https://api.openai.com/v1",
+    "model": "gpt-6-luna",
+    "max_steps": 20,
+    "max_tokens_per_call": 3500,
+    "max_total_tokens": 60000,
+    "retries": 3,
+    "web_search_tool": true,
+    "temperature": 0.2
+  },
+  "refresh": {
+    "cadence": "weekly",
+    "auto_full_after_earnings": true,
+    "forms": ["8-K", "10-Q", "10-K", "4", "DEF 14A"]
+  },
+  "valuation": {
+    "horizon_year": 2029,
+    "default_wacc": 0.11,
+    "terminal_growth": 0.025,
+    "explicit_years": 5
+  }
+}

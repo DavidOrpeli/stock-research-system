@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "stock-research"
-version = "0.1.0"
-description = "Institutional buy-side research memo database, monitoring, and static dashboard"
+version = "0.2.0"
+description = "Buy-side research engine: EDGAR/Yahoo numbers, user-supplied LLM, Hebrew memo dashboard"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [

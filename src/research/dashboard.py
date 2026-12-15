@@ -9,10 +9,15 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
+import os
+
 from research import SITE_DIR
 from research.db import current_memos
+from research.qualitative import load_qualitative
 
 CHART_JS = "https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"
+MARKED_JS = "https://cdn.jsdelivr.net/npm/marked@15.0.6/marked.min.js"
+DEFAULT_REPO = os.environ.get("GITHUB_REPOSITORY") or "DavidOrpeli/stock-research-system"
 
 
 def _esc(value: Any) -> str:
@@ -93,6 +98,18 @@ def _load_ticker_bundle(conn: sqlite3.Connection, memo: sqlite3.Row) -> dict[str
     ).fetchall()
     why = json.loads(edge["why_json"]) if edge else []
     rd_json = json.loads(reverse["assumptions_json"]) if reverse else None
+    try:
+        qualitative = load_qualitative(conn, ticker, memo_id)
+    except sqlite3.OperationalError:
+        qualitative = {
+            "markdown_he": "",
+            "research_log": None,
+            "evidence": [],
+            "thesis_history": [],
+            "hypotheses": [],
+            "contradictions": [],
+            "open_questions": [],
+        }
     return {
         "memo": dict(memo),
         "edge": dict(edge) if edge else {},
@@ -106,6 +123,7 @@ def _load_ticker_bundle(conn: sqlite3.Connection, memo: sqlite3.Row) -> dict[str
         "history": [dict(h) for h in history],
         "metrics": dict(metrics) if metrics else None,
         "revisions": [dict(r) for r in revisions],
+        **qualitative,
     }
 
 
@@ -219,6 +237,30 @@ tr:hover td { background: rgba(227,181,106,.04); }
 .muted { color: var(--muted); }
 .footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
 .chart-box { height: 280px; }
+.memo-body { line-height: 1.7; max-width: 78ch; }
+.memo-body h1, .memo-body h2, .memo-body h3 { color: var(--gold); }
+.memo-body table { font-size: 14px; }
+.memo-body del { text-decoration: none; }
+.pill-fact { color: var(--ok); }
+.pill-inf { color: var(--teal); }
+.pill-hyp { color: var(--warn); }
+.impact-weakens { color: var(--rose); }
+.impact-strengthens { color: var(--ok); }
+.warn-box {
+  border: 1px solid var(--rose); background: rgba(224,122,122,.08);
+  border-radius: 12px; padding: 12px 14px; margin: 12px 0; color: var(--text);
+}
+label.field { display: block; margin: 12px 0 6px; color: var(--muted); font-size: 13px; }
+input[type=text], input[type=password], textarea {
+  width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--line);
+  border-radius: 10px; padding: 10px 12px; font-size: 15px;
+}
+button.btn {
+  background: var(--gold); color: #1a1206; border: 0; border-radius: 999px;
+  padding: 10px 18px; font-weight: 700; cursor: pointer; margin: 6px 6px 0 0;
+}
+button.btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--line); }
+pre.cmd { direction: ltr; text-align: left; background: var(--bg); padding: 12px; border-radius: 10px; overflow-x: auto; }
 @media (max-width: 900px) {
   .cards-4 { grid-template-columns: 1fr 1fr; }
   header.site { align-items: flex-start; }
@@ -236,6 +278,8 @@ def _layout(title: str, body: str, active: str, extra_head: str = "", root: str 
         (f"{root}index.html", "דירוג", "index"),
         (f"{root}catalysts.html", "זרזים", "catalysts"),
         (f"{root}alerts.html", "התראות", "alerts"),
+        (f"{root}research.html", "מחקר חדש", "research"),
+        (f"{root}settings.html", "הגדרות", "settings"),
     ]
     links = "".join(
         f'<a href="{href}" class="{"active" if key == active else ""}">{label}</a>'
@@ -257,7 +301,7 @@ def _layout(title: str, body: str, active: str, extra_head: str = "", root: str 
       <div>
         <div class="brand">Buy-side research</div>
         <h1>מערכת מחקר מניות</h1>
-        <div class="sub">מעקב אחרי מזכרי השקעה, Investment Edge, תרחישים, זרזים וקריטריוני הריגה — בלי מפתחות API.</div>
+        <div class="sub">מחקר כמותי ואיכותי לפי המתודולוגיה: EDGAR + Yahoo בלי מפתח; LLM רק עם מפתח שהמשתמש מספק בעצמו — אף פעם לא בריפו.</div>
       </div>
       <nav>{links}</nav>
     </header>
@@ -447,7 +491,49 @@ def _ticker_page(bundle: dict[str, Any]) -> str:
     base = met.get("base_price")
     bull = met.get("bull_price")
     ev = met.get("expected_value") or m.get("expected_value")
-    extra = f'<script src="{CHART_JS}"></script>'
+    extra = f'<script src="{CHART_JS}"></script><script src="{MARKED_JS}"></script>'
+    md_json = json.dumps(bundle.get("markdown_he") or "", ensure_ascii=False)
+    ev_html = "".join(
+        f"""<div class="tl-item">
+          <span class="badge pill-{(e.get('label') or 'hyp')[:3].lower()}">{_esc(e.get('label'))}</span>
+          <span class="badge { 'alert' if e.get('impact')=='weakens' else 'ok' if e.get('impact')=='strengthens' else ''}">{_esc(e.get('impact'))}</span>
+          <div>{_esc(e.get('claim'))}</div>
+          <div class="muted num">{_esc(e.get('source'))} · {_esc(e.get('source_date') or e.get('created_at') or '')} · tier {_esc(e.get('tier'))} · {_esc(e.get('confidence'))}</div>
+        </div>"""
+        for e in bundle.get("evidence") or []
+    )
+    hyp_rows = "".join(
+        f"""<tr>
+          <td class="num">{_esc(h.get('code'))}</td>
+          <td>{_esc(h.get('statement'))}</td>
+          <td>{_esc(h.get('status'))}</td>
+          <td class="num">{_esc(h.get('probability'))}</td>
+          <td class="muted num">{_esc(h.get('evidence_for'))}</td>
+          <td class="muted num">{_esc(h.get('evidence_against'))}</td>
+        </tr>"""
+        for h in bundle.get("hypotheses") or []
+    )
+    th_rows = "".join(
+        f"""<tr>
+          <td class="num">{_esc((t.get('created_at') or '')[:19])}</td>
+          <td>{_esc(t.get('status'))}</td>
+          <td>{_esc(t.get('stance'))}</td>
+          <td>{_esc(t.get('classification'))}</td>
+          <td class="num">{_esc(t.get('alpha_potential'))}</td>
+          <td>{_esc(t.get('note'))}</td>
+        </tr>"""
+        for t in bundle.get("thesis_history") or []
+    )
+    contra_html = "".join(
+        f"""<div class="tl-item"><strong>{_esc(c.get('title'))}</strong>
+          <div>{_esc(c.get('detail'))}</div>
+          <div class="muted">{_esc(c.get('resolution'))}</div></div>"""
+        for c in bundle.get("contradictions") or []
+    )
+    q_html = "".join(
+        f"<li>{_esc(q.get('question') if isinstance(q, dict) else q)}</li>"
+        for q in bundle.get("open_questions") or []
+    )
     body = f"""
     {link}
     <div class="grid cards-4">
@@ -516,6 +602,37 @@ def _ticker_page(bundle: dict[str, Any]) -> str:
       </div>
     </div>
     <div class="card" style="margin-top:18px">
+      <h2>מזכר מלא (עברית)</h2>
+      <div id="memoBody" class="memo-body muted">אין טקסט מזכר</div>
+    </div>
+    <div class="card" style="margin-top:18px">
+      <h2>יומן ראיות</h2>
+      <div class="timeline">{ev_html or '<p class="muted">אין ראיות עדיין</p>'}</div>
+    </div>
+    <div class="card" style="margin-top:18px">
+      <h2>השערות</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>קוד</th><th>השערה</th><th>סטטוס</th><th>p</th><th>בעד</th><th>נגד</th></tr></thead>
+          <tbody>{hyp_rows or '<tr><td colspan="6">אין השערות</td></tr>'}</tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card" style="margin-top:18px">
+      <h2>היסטוריית סטטוס תזה</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>זמן</th><th>סטטוס</th><th>עמדה</th><th>סיווג</th><th>Alpha</th><th>הערה</th></tr></thead>
+          <tbody>{th_rows or '<tr><td colspan="6">אין היסטוריה</td></tr>'}</tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card" style="margin-top:18px">
+      <h2>סתירות ושאלות פתוחות</h2>
+      <div class="timeline">{contra_html or '<p class="muted">אין סתירות מתועדות</p>'}</div>
+      <ul>{q_html}</ul>
+    </div>
+    <div class="card" style="margin-top:18px">
       <h2>היסטוריית מחקר / גרסאות</h2>
       <div class="table-wrap">
         <table>
@@ -570,6 +687,19 @@ def _ticker_page(bundle: dict[str, Any]) -> str:
       }},
       options: {{ responsive: true, maintainAspectRatio: false, plugins: {{ legend: {{ display: true }} }} }}
     }});
+    const md = {md_json};
+    if (md && window.marked) {{
+      // Investment memos use ~ for "approximately"; GFM treats ~…~ as strikethrough.
+      if (marked.use) {{
+        marked.use({{
+          breaks: true,
+          tokenizer: {{ del() {{ return undefined; }} }},
+        }});
+      }}
+      const safe = String(md).replace(/~/g, {json.dumps("\u223c")});
+      document.getElementById('memoBody').innerHTML = marked.parse(safe);
+      document.getElementById('memoBody').classList.remove('muted');
+    }}
     </script>
     """
     return _layout(
@@ -642,6 +772,130 @@ def _alerts_page(universe: dict[str, Any]) -> str:
     return _layout("התראות", body, "alerts")
 
 
+def _settings_page() -> str:
+    repo = json.dumps(DEFAULT_REPO)
+    body = f"""
+    <div class="card">
+      <h2>מפתח LLM בדפדפן בלבד</h2>
+      <div class="warn-box">
+        המפתח נשמר רק ב-<span class="num">localStorage</span> של הדפדפן הזה.
+        הוא <strong>לא</strong> נשלח לשרת שלנו, לא ל-GitHub, ולא נכתב לריפו.
+        דפי GitHub Pages לא יכולים לקרוא ל-SEC EDGAR או ל-API של הספק בגלל CORS —
+        לכן הרצת מחקר מהדשבורד מפעילה workflow ב-GitHub (רק טיקר; המפתח של ה-LLM נשאר ב-Actions secret).
+      </div>
+      <label class="field">מפתח LLM (OpenAI-compatible)</label>
+      <input id="llmKey" type="password" autocomplete="off" placeholder="sk-… או מפתח הספק"/>
+      <label class="field">Base URL</label>
+      <input id="llmBase" type="text" placeholder="https://api.openai.com/v1"/>
+      <label class="field">Model ID (חייב להתאים לספק; ברירת מחדל gpt-6-luna)</label>
+      <input id="llmModel" type="text" placeholder="gpt-6-luna"/>
+      <p>
+        <button class="btn" id="saveKey" type="button">שמור במכשיר</button>
+        <button class="btn ghost" id="clearKey" type="button">מחק מפתח</button>
+      </p>
+      <p class="muted" id="keyStatus"></p>
+      <h3>PAT של GitHub (רשות, להפעלת workflow מהדפדפן)</h3>
+      <p class="muted">נדרש scope <span class="num">actions:write</span>. לא שולחים את מפתח ה-LLM. אם אין PAT — הריצו מ-Actions או מה-CLI.</p>
+      <input id="ghPat" type="password" autocomplete="off" placeholder="ghp_… (רשות)"/>
+      <p>
+        <button class="btn" id="savePat" type="button">שמור PAT במכשיר</button>
+        <button class="btn ghost" id="clearPat" type="button">מחק PAT</button>
+      </p>
+      <p class="muted">ריפו: <span class="num">{_esc(DEFAULT_REPO)}</span></p>
+    </div>
+    <script>
+    const repo = {repo};
+    const $ = (id) => document.getElementById(id);
+    const KEYS = {{ llm: 'srs_llm_api_key', base: 'srs_llm_base_url', model: 'srs_llm_model', pat: 'srs_github_pat' }};
+    function load() {{
+      $('llmKey').value = localStorage.getItem(KEYS.llm) || '';
+      $('llmBase').value = localStorage.getItem(KEYS.base) || 'https://api.openai.com/v1';
+      $('llmModel').value = localStorage.getItem(KEYS.model) || 'gpt-6-luna';
+      $('ghPat').value = localStorage.getItem(KEYS.pat) || '';
+      $('keyStatus').textContent = localStorage.getItem(KEYS.llm) ? 'מפתח שמור במכשיר זה' : 'אין מפתח שמור';
+    }}
+    $('saveKey').onclick = () => {{
+      localStorage.setItem(KEYS.llm, $('llmKey').value.trim());
+      localStorage.setItem(KEYS.base, $('llmBase').value.trim());
+      localStorage.setItem(KEYS.model, $('llmModel').value.trim());
+      load();
+    }};
+    $('clearKey').onclick = () => {{
+      localStorage.removeItem(KEYS.llm);
+      $('llmKey').value = '';
+      load();
+    }};
+    $('savePat').onclick = () => {{
+      localStorage.setItem(KEYS.pat, $('ghPat').value.trim());
+    }};
+    $('clearPat').onclick = () => {{
+      localStorage.removeItem(KEYS.pat);
+      $('ghPat').value = '';
+    }};
+    load();
+    </script>
+    """
+    return _layout("הגדרות מפתח", body, "settings")
+
+
+def _research_page() -> str:
+    repo = json.dumps(DEFAULT_REPO)
+    body = f"""
+    <div class="card">
+      <h2>הרצת מחקר חדש</h2>
+      <p class="muted">
+        הצינור המלא (עובדות → עסק → דוחות → תעשייה → צמיחה → סיכונים → reverse DCF → תרחישים →
+        ראיות מפריכות → שכבת Alpha → Investment Edge → מזכר עברי) רץ ב-GitHub Actions או ב-CLI מקומי.
+        הדפדפן <strong>לא</strong> קורא ל-EDGAR/LLM ישירות (CORS, והמפתח לא יוצא מהמכשיר לשרת ביניים).
+      </p>
+      <label class="field">טיקר</label>
+      <input id="ticker" type="text" placeholder="TTMI"/>
+      <p>
+        <button class="btn" id="runBtn" type="button">הפעל workflow ב-GitHub</button>
+      </p>
+      <p class="muted" id="runMsg"></p>
+      <h3>CLI מקומי</h3>
+      <pre class="cmd">export LLM_API_KEY=…   # לא בקומיט
+export LLM_BASE_URL=https://api.openai.com/v1   # או הספק שלכם
+export LLM_MODEL=gpt-6-luna   # חייב להתאים למזהה אצל הספק
+python -m research run TICKER
+# בלי מפתח / בדיקה:
+python -m research run TICKER --dry-run</pre>
+      <p><a href="https://github.com/{_esc(DEFAULT_REPO)}/actions/workflows/research.yml">Actions → Run research</a></p>
+    </div>
+    <script>
+    const repo = {repo};
+    document.getElementById('runBtn').onclick = async () => {{
+      const ticker = (document.getElementById('ticker').value || '').trim().toUpperCase();
+      const msg = document.getElementById('runMsg');
+      const pat = localStorage.getItem('srs_github_pat') || '';
+      if (!ticker) {{ msg.textContent = 'חסר טיקר'; return; }}
+      if (!pat) {{
+        msg.textContent = 'אין PAT שמור. פתחו Actions → Run research, או הריצו את ה-CLI. מפתח ה-LLM לא נשלח מכאן.';
+        return;
+      }}
+      msg.textContent = 'שולח…';
+      try {{
+        const res = await fetch('https://api.github.com/repos/' + repo + '/actions/workflows/research.yml/dispatches', {{
+          method: 'POST',
+          headers: {{
+            'Authorization': 'Bearer ' + pat,
+            'Accept': 'application/vnd.github+json',
+            'X-GitHub-Api-Version': '2022-11-28'
+          }},
+          body: JSON.stringify({{ ref: 'main', inputs: {{ ticker }} }})
+        }});
+        if (res.status === 204) msg.textContent = 'ה-workflow הופעל עבור ' + ticker + '. המפתח של ה-LLM לא נשלח — הוא נקרא מ-Actions secret.';
+        else msg.textContent = 'GitHub החזיר ' + res.status + ' ' + await res.text();
+      }} catch (err) {{
+        msg.textContent = 'כשל CORS/רשת. השתמשו ב-Actions או ב-CLI. ' + err;
+      }}
+    }};
+    </script>
+    """
+    return _layout("מחקר חדש", body, "research")
+
+
 def build_dashboard(conn: sqlite3.Connection, out_dir: Path | None = None) -> Path:
     out = Path(out_dir) if out_dir else SITE_DIR
     (out / "t").mkdir(parents=True, exist_ok=True)
@@ -655,6 +909,8 @@ def build_dashboard(conn: sqlite3.Connection, out_dir: Path | None = None) -> Pa
     (out / "index.html").write_text(_layout("דירוג טיקרים", _index_body(universe), "index"), encoding="utf-8")
     (out / "catalysts.html").write_text(_catalysts_page(universe), encoding="utf-8")
     (out / "alerts.html").write_text(_alerts_page(universe), encoding="utf-8")
+    (out / "settings.html").write_text(_settings_page(), encoding="utf-8")
+    (out / "research.html").write_text(_research_page(), encoding="utf-8")
     for bundle in universe["tickers"]:
         ticker = bundle["memo"]["ticker"]
         (out / "t" / f"{ticker}.html").write_text(_ticker_page(bundle), encoding="utf-8")
