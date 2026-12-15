@@ -37,6 +37,9 @@ jobs:
           test -f /tmp/srs-site/t/CLS.html
           test -f /tmp/srs-site/catalysts.html
           test -f /tmp/srs-site/alerts.html
+          test -f /tmp/srs-site/settings.html
+          test -f /tmp/srs-site/research.html
+          grep -q "localStorage" /tmp/srs-site/settings.html
       - name: Secret scan (stdlib)
         run: python scripts/secret_scan.py
 

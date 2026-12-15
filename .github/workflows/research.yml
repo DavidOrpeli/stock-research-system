@@ -1,0 +1,65 @@
+name: Run research
+
+on:
+  workflow_dispatch:
+    inputs:
+      ticker:
+        description: Ticker symbol (e.g. TTMI)
+        required: true
+        type: string
+      dry_run:
+        description: Skip the LLM even if LLM_API_KEY is set
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: research-${{ github.event.inputs.ticker }}
+  cancel-in-progress: false
+
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+      - name: Run pipeline
+        env:
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_BASE_URL: ${{ vars.LLM_BASE_URL }}
+          LLM_MODEL: ${{ vars.LLM_MODEL }}
+          EDGAR_USER_AGENT: ${{ vars.EDGAR_USER_AGENT }}
+        run: |
+          TICKER="${{ github.event.inputs.ticker }}"
+          DRY="${{ github.event.inputs.dry_run }}"
+          EXTRA=""
+          if [ -z "$LLM_API_KEY" ]; then
+            echo "LLM_API_KEY secret is not set — running dry-run (EDGAR/Yahoo numbers only; qualitative placeholders)."
+            EXTRA="--dry-run"
+          elif [ "$DRY" = "true" ]; then
+            echo "dry_run input is true — skipping LLM."
+            EXTRA="--dry-run"
+          else
+            echo "LLM_API_KEY present — full qualitative pipeline. Model=${LLM_MODEL:-gpt-6-luna}"
+          fi
+          python -m research run "$TICKER" $EXTRA --build-dashboard --site site --commit
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - name: Deploy to GitHub Pages
+        uses: actions/deploy-pages@v4
+        continue-on-error: true

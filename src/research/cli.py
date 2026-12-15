@@ -12,8 +12,10 @@ from pathlib import Path
 from research import DEFAULT_DB_PATH, MEMOS_DIR, ROOT, SITE_DIR
 from research.dashboard import build_dashboard
 from research.daily import run_daily
-from research.db import connect, current_memos, init_db
+from research.db import current_memos, init_db
+from research.engine import run_research
 from research.ingest import ingest_memo, set_status
+from research.refresh import run_refresh
 from research.validate import MemoValidationError, load_and_validate
 
 
@@ -103,11 +105,72 @@ def cmd_daily(args: argparse.Namespace) -> int:
 
 
 def cmd_build(args: argparse.Namespace) -> int:
-    conn = connect(args.db or DEFAULT_DB_PATH)
+    conn = _conn(args.db)
     out = build_dashboard(conn, Path(args.site) if args.site else SITE_DIR)
     conn.close()
     print(f"Wrote dashboard to {out}")
     return 0
+
+
+def cmd_run(args: argparse.Namespace) -> int:
+    conn = _conn(args.db)
+    try:
+        result = run_research(
+            args.ticker,
+            conn,
+            dry_run=args.dry_run,
+            persist=not args.no_persist,
+            write_json=not args.no_write,
+        )
+    except Exception as exc:  # noqa: BLE001
+        print(f"Research failed: {exc}", file=sys.stderr)
+        conn.close()
+        return 1
+    print(
+        json.dumps(
+            {
+                "ticker": result["ticker"],
+                "mode": result["mode"],
+                "memo_id": result["memo_id"],
+                "model": result["model"],
+                "base_url": result["base_url"],
+                "usage": result["usage"],
+                "stance": (result["doc"] or {}).get("stance"),
+                "classification": (result["doc"] or {}).get("classification"),
+                "alpha_potential": (result["doc"] or {}).get("alpha_potential"),
+                "expected_value": (result["doc"] or {}).get("expected_value"),
+            },
+            ensure_ascii=False,
+            indent=2,
+        )
+    )
+    if args.build_dashboard:
+        out = build_dashboard(conn, Path(args.site) if args.site else SITE_DIR)
+        print(f"Dashboard -> {out}")
+    conn.close()
+    if args.commit:
+        _commit_data(f"data: research {args.ticker.upper()}")
+    return 0
+
+
+def cmd_refresh(args: argparse.Namespace) -> int:
+    conn = _conn(args.db)
+    tickers = [args.ticker] if args.ticker else None
+    result = run_refresh(conn, dry_run=args.dry_run, tickers=tickers)
+    print(json.dumps({k: result[k] for k in ("as_of", "llm", "full_runs", "errors")}, ensure_ascii=False, indent=2))
+    for row in result["tickers"]:
+        print(
+            f"  {row['ticker']}: new_filings={row.get('new_filings')} "
+            f"impact={row.get('thesis_impact')} earnings={row.get('earnings')} "
+            f"full={row.get('full_refresh')}"
+        )
+    if args.build_dashboard:
+        out = build_dashboard(conn, Path(args.site) if args.site else SITE_DIR)
+        print(f"Dashboard -> {out}")
+    conn.close()
+    if args.commit:
+        _commit_data("data: qualitative refresh")
+    return 0 if not result["errors"] else 0
 
 
 def cmd_list(args: argparse.Namespace) -> int:
@@ -141,7 +204,7 @@ def cmd_list(args: argparse.Namespace) -> int:
 
 def _commit_data(message: str) -> None:
     """Commit DB (and optional site) using the environment git identity / GITHUB_TOKEN remote."""
-    paths = ["data/research.db"]
+    paths = ["data/research.db", "data/memos"]
     subprocess.run(["git", "add", "--", *paths], cwd=ROOT, check=False)
     staged = subprocess.run(
         ["git", "diff", "--cached", "--quiet"], cwd=ROOT, check=False
@@ -211,6 +274,24 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("build-dashboard", help="Render static site from the DB")
     s.add_argument("--site", default=None)
     s.set_defaults(func=cmd_build)
+
+    s = sub.add_parser("run", help="Run the full research pipeline for a ticker")
+    s.add_argument("ticker")
+    s.add_argument("--dry-run", action="store_true", help="Skip LLM; Python numbers + Hypothesis placeholders")
+    s.add_argument("--no-persist", action="store_true")
+    s.add_argument("--no-write", action="store_true")
+    s.add_argument("--build-dashboard", action="store_true")
+    s.add_argument("--site", default=None)
+    s.add_argument("--commit", action="store_true")
+    s.set_defaults(func=cmd_run)
+
+    s = sub.add_parser("refresh", help="Qualitative monitor: new filings / thesis impact")
+    s.add_argument("--ticker", default=None)
+    s.add_argument("--dry-run", action="store_true")
+    s.add_argument("--build-dashboard", action="store_true")
+    s.add_argument("--site", default=None)
+    s.add_argument("--commit", action="store_true")
+    s.set_defaults(func=cmd_refresh)
 
     return p
 

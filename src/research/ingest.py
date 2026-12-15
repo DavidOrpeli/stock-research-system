@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from research.qualitative import persist_qualitative
 from research.validate import load_and_validate
 
 
@@ -279,6 +280,7 @@ def insert_memo(conn: sqlite3.Connection, doc: dict[str, Any]) -> int:
             json.dumps({"memo_id": memo_id, "version": version}),
         ),
     )
+    persist_qualitative(conn, ticker=ticker, memo_id=memo_id, doc=doc)
     conn.commit()
     return memo_id
 

@@ -43,6 +43,12 @@ def test_ingest_both_seeds(tmp_path: Path):
     assert conn.execute(
         "SELECT COUNT(*) AS n FROM price_snapshots WHERE ticker='TTMI'"
     ).fetchone()["n"] >= 20
+    n_h = conn.execute("SELECT COUNT(*) AS n FROM hypotheses WHERE ticker='TTMI'").fetchone()["n"]
+    assert n_h >= 3
+    md = conn.execute(
+        "SELECT markdown_he FROM memo_texts WHERE memo_id = (SELECT id FROM memos WHERE ticker='TTMI' AND is_current=1)"
+    ).fetchone()
+    assert md and "INVESTMENT EDGE" in md["markdown_he"]
 
 
 def test_status_update(tmp_path: Path):
