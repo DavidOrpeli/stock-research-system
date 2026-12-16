@@ -4,6 +4,31 @@
 
 דשבורד: <https://davidorpeli.github.io/stock-research-system/>
 
+## הורדה והרצה במחשב (עם `.env`)
+
+Python 3.11+ ו-git. המפתח נשמר **רק** בקובץ `.env` המקומי (הוא ב-`.gitignore` ולא עולה לגיט).
+
+```bash
+git clone https://github.com/DavidOrpeli/stock-research-system.git
+cd stock-research-system
+python3 -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+python -m pip install -e ".[dev]"
+
+cp .env.example .env
+# ערכו את .env והדביקו את המפתח:
+#   LLM_API_KEY=המפתח-שלכם
+#   LLM_BASE_URL=https://api.openai.com/v1   # או כתובת הספק
+#   LLM_MODEL=gpt-6-luna                     # חייב להתאים למזהה אצל הספק
+
+python -m research init-db
+python -m research run TTMI                 # מחקר מלא (EDGAR + Yahoo + LLM)
+python -m research build-dashboard
+python -m research serve                    # http://127.0.0.1:8000/
+```
+
+בלי מפתח ב-`.env` אפשר עדיין: `python -m research run TTMI --dry-run` (מספרים בלבד) ו-`python -m research daily`.
+
 ## מה המערכת עושה
 
 1. **צינור מחקר** — טיקר → עובדות → עסק → דוחות → תעשייה/מתחרים → מנועי צמיחה → סיכונים → מה שהשוק מגלם (reverse DCF) → תרחישים → ראיות מפריכות → שכבת Alpha → Investment Edge → מזכר עברי → research log. כל טענה מהותית: מקור + Fact/Inference/Hypothesis + ביטחון.
@@ -38,18 +63,18 @@
 
 **מגבלת CORS:** GitHub Pages לא יכול לקרוא ל-`data.sec.gov` או ל-API של הספק מהדפדפן. המפתח **לא** נשלח לשרת ביניים. «מחקר חדש» מפעיל את ה-workflow ב-GitHub אם שמרתם PAT מקומי (`actions:write`) — נשלח רק הטיקר. בלי PAT: Actions ידני או CLI.
 
-### (ג) CLI מקומי
+### (ג) CLI מקומי (קובץ `.env`)
 
 ```bash
-cp .env.example .env   # .env ב-.gitignore
-export LLM_API_KEY=…          # לא בקומיט
-export LLM_BASE_URL=https://api.openai.com/v1
-export LLM_MODEL=gpt-6-luna   # חייב להתאים לספק
+cp .env.example .env          # .env ב-.gitignore — לא בקומיט
+# ערכו LLM_API_KEY / LLM_BASE_URL / LLM_MODEL ב-.env
 python -m pip install -e ".[dev]"
 python -m research run TTMI
-python -m research run TTMI --dry-run   # בלי LLM
-python -m research refresh
+python -m research run TTMI --dry-run
+python -m research serve      # דשבורד מקומי
 ```
+
+ה-CLI טוען את `.env` אוטומטית. משתנה סביבה שכבר הוגדר (`export LLM_API_KEY=…`) גובר על הקובץ.
 
 ## מה עובד בלי מפתח מול מה שצריך מפתח
 
@@ -71,6 +96,7 @@ python -m research run TICKER [--dry-run] [--commit]
 python -m research refresh [--ticker TICKER] [--dry-run]
 python -m research daily --issues --build-dashboard
 python -m research build-dashboard
+python -m research serve --port 8000
 ```
 
 תקרת עלות: `LLM_MAX_STEPS` (ברירת מחדל 20), `LLM_MAX_TOTAL_TOKENS` (60000), `LLM_MAX_TOKENS_PER_CALL`, `LLM_RETRIES`. מוגדרים גם ב-`config/research.json`.
@@ -99,7 +125,7 @@ Phase 2 runs **deep research** (quant + qual) in-repo. Numbers come from keyless
 
 1. **Actions:** repo secret named exactly `LLM_API_KEY`. Optional vars `LLM_BASE_URL`, `LLM_MODEL`, `EDGAR_USER_AGENT`. If the secret is missing, research/refresh skip the LLM; daily prices still run.
 2. **Dashboard:** paste the key on Settings — `localStorage` only, with a clear button. CORS blocks EDGAR/provider calls from GitHub Pages; “run research” dispatches the GitHub workflow (ticker only, never the LLM key) if a GitHub PAT is stored, otherwise use Actions/CLI.
-3. **CLI:** `export LLM_API_KEY=…` (and optional `LLM_BASE_URL` / `LLM_MODEL`).
+3. **Local clone:** `git clone https://github.com/DavidOrpeli/stock-research-system.git`, `cp .env.example .env`, paste `LLM_API_KEY` (and optional `LLM_BASE_URL` / `LLM_MODEL`). The CLI loads `.env` automatically; `.env` is gitignored. Then `python -m research run TICKER` and `python -m research serve`.
 
 **Dry-run:** `python -m research run TICKER --dry-run` — fetches data, computes valuation, writes Hypothesis/low-confidence placeholders.
 
