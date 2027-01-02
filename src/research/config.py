@@ -1,4 +1,4 @@
-"""Runtime config. Secrets come only from the environment — never from files."""
+"""Runtime config. Secrets come from the process env or a gitignored local .env — never from git."""
 
 from __future__ import annotations
 
@@ -11,6 +11,35 @@ from typing import Any
 from research import ROOT
 
 CONFIG_PATH = ROOT / "config" / "research.json"
+DOTENV_PATH = ROOT / ".env"
+
+
+def load_local_env(path: Path | None = None) -> Path | None:
+    """Load KEY=VALUE lines from a local .env into os.environ.
+
+    Existing environment variables win (so CI and explicit exports are not overridden).
+    The file is gitignored; this never prints values.
+    """
+    target = path or DOTENV_PATH
+    if not target.is_file():
+        return None
+    for raw in target.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        if line.lower().startswith("export "):
+            line = line[7:].strip()
+        if "=" not in line:
+            continue
+        key, _, value = line.partition("=")
+        key = key.strip()
+        if not key or key in os.environ:
+            continue
+        value = value.strip()
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in {"'", '"'}:
+            value = value[1:-1]
+        os.environ[key] = value
+    return target
 
 DEFAULTS: dict[str, Any] = {
     "llm": {
@@ -69,6 +98,7 @@ class LLMSettings:
 
 
 def llm_settings(file_cfg: dict[str, Any] | None = None) -> LLMSettings:
+    load_local_env()
     cfg = (file_cfg or load_file_config())["llm"]
     key = os.environ.get("LLM_API_KEY") or os.environ.get("OPENAI_API_KEY") or None
     if key:
